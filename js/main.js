@@ -8,57 +8,59 @@ const CONFIG = {
 };
 // =======================================================
 
+const $ = id => document.getElementById(id);
+
 // WhatsApp links
 document.querySelectorAll(".wa-link").forEach(a => {
   a.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(a.dataset.msg || "Olá!")}`;
   a.target = "_blank"; a.rel = "noopener";
 });
-document.getElementById("ig").href = CONFIG.instagram;
-document.getElementById("tt").href = CONFIG.tiktok;
-document.getElementById("addr").textContent = CONFIG.endereco;
-document.getElementById("map").href = CONFIG.mapa;
-document.getElementById("year").textContent = new Date().getFullYear();
+if ($("ig")) $("ig").href = CONFIG.instagram;
+if ($("tt")) $("tt").href = CONFIG.tiktok;
+if ($("addr")) $("addr").textContent = CONFIG.endereco;
+if ($("map")) $("map").href = CONFIG.mapa;
+if ($("year")) $("year").textContent = new Date().getFullYear();
 
 // Header + menu mobile
-const header = document.getElementById("header");
-const onScroll = () => header.classList.toggle("scrolled", scrollY > 60);
+const header = $("header");
+const onScroll = () => header.classList.toggle("scrolled", scrollY > 60 || header.dataset.solid === "1");
 onScroll(); addEventListener("scroll", onScroll);
-const menu = document.getElementById("menu");
-document.getElementById("burger").onclick = () => menu.classList.toggle("open");
+const menu = $("menu");
+$("burger").onclick = () => menu.classList.toggle("open");
 menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => menu.classList.remove("open")));
 
-// Slideshow
+// Slideshow (só na home)
 const slides = document.querySelectorAll(".slide");
-let cur = 0;
-setInterval(() => {
-  slides[cur].classList.remove("active");
-  cur = (cur + 1) % slides.length;
-  slides[cur].classList.add("active");
-}, 6000);
+if (slides.length > 1) {
+  let cur = 0;
+  setInterval(() => {
+    slides[cur].classList.remove("active");
+    cur = (cur + 1) % slides.length;
+    slides[cur].classList.add("active");
+  }, 6000);
+}
 
-// Galeria
-const base = "images/";
-const photos = [
-  ...["evento-05-casamento-ar-livre","evento-06-mesa-floral","evento-01-aniversario-infantil","evento-02-bolo-celebracao","evento-03-lounge-decorado","evento-04-mesa-piscina"].map(n => ["eventos", `eventos/${n}.jpg`]),
-  ...["area-verde-04-vista-piscina-lago","piscina-01-aquecida","piscina-02-pergolado","area-verde-01-lago","area-verde-02-noturna","area-verde-03-extra","casa-rustica-01-interior","churrasqueira-01-area-externa","lounge-01-estrutura","cozinha-01-bancada","cozinha-02-mesa-madeira","alojamento-01-corredor","alojamento-02-quarto-casal","alojamento-03-quarto-beliche"].map(n => ["espacos", `espacos/${n}.jpg`])
-];
-const gallery = document.getElementById("gallery");
-photos.forEach(([cat, src]) => {
-  const img = document.createElement("img");
-  img.src = base + src; img.loading = "lazy"; img.alt = "Foto do Recanto dos Sonhos"; img.dataset.cat = cat;
-  img.onclick = () => { document.getElementById("lb-img").src = img.src; lb.classList.add("open"); };
-  gallery.appendChild(img);
+// Lightbox: qualquer imagem dentro de .zoomable
+const lb = $("lightbox");
+document.querySelectorAll(".zoomable img").forEach(img => {
+  img.onclick = () => { $("lb-img").src = img.src; $("lb-img").alt = img.alt; lb.classList.add("open"); };
 });
-document.getElementById("filters").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("active", x === b));
-  gallery.querySelectorAll("img").forEach(i => i.style.display = (b.dataset.f === "all" || i.dataset.cat === b.dataset.f) ? "" : "none");
-});
-
-// Lightbox
-const lb = document.getElementById("lightbox");
-lb.onclick = e => { if (e.target !== document.getElementById("lb-img")) lb.classList.remove("open"); };
+lb.onclick = e => { if (e.target !== $("lb-img")) lb.classList.remove("open"); };
 addEventListener("keydown", e => e.key === "Escape" && lb.classList.remove("open"));
+
+// Vídeo do YouTube (carrega só ao clicar). Sem data-yt, a seção do vídeo fica escondida.
+document.querySelectorAll(".video-box").forEach(box => {
+  const id = (box.dataset.yt || "").trim();
+  const section = box.closest("section");
+  if (!id) { section.hidden = true; return; }
+  if (box.dataset.vertical === "1") box.classList.add("vertical");
+  box.style.backgroundImage = `url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`;
+  box.innerHTML = '<button aria-label="Reproduzir vídeo">&#9654;</button>';
+  box.onclick = () => {
+    box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="Vídeo" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    box.onclick = null;
+  };
+});
 
 // Revelar ao rolar
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("show"); io.unobserve(e.target); } }), { threshold: .12 });
