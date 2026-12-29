@@ -51,6 +51,7 @@ h2{font-size:clamp(2rem,4.5vw,3rem)}
 .about{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center}
 .about h2{margin-bottom:1.2rem}
 .about-img img{border-radius:200px 200px 16px 16px;aspect-ratio:4/5;object-fit:cover;width:100%;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+.about-img img.about-photo{aspect-ratio:16/10;border-radius:16px;object-position:46% 50%}
 .facts{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.8rem}
 .facts li{border-left:3px solid var(--gold);padding-left:.9rem;font-size:.9rem;line-height:1.4}
 .facts strong{display:block;font-family:var(--serif);font-size:1.4rem;color:var(--green)}
