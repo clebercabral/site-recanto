@@ -144,3 +144,5 @@ cite{display:block;margin-top:1rem;font-family:var(--sans);font-size:.85rem;font
 .others a:hover{background:var(--gold);color:#fff}
 [hidden]{display:none!important}
 @media(max-width:860px){.space-intro{grid-template-columns:1fr}}
+.videos{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:2.5rem}
+.videos .video-box{margin:0;flex:0 1 340px}
