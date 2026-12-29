@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://recantodossonhosdf.com.br/sitemap.xml
