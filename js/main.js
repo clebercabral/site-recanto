@@ -9,16 +9,22 @@ const CONFIG = {
 // =======================================================
 
 const $ = id => document.getElementById(id);
+const track = (event, params) => { if (typeof gtag === "function") gtag("event", event, params); };
 
 // WhatsApp links
 document.querySelectorAll(".wa-link").forEach(a => {
   a.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(a.dataset.msg || "Olá!")}`;
   a.target = "_blank"; a.rel = "noopener";
+  a.addEventListener("click", () => track("whatsapp_click", {
+    button_text: (a.textContent || "Botão flutuante").trim(),
+    message: a.dataset.msg || "Olá!",
+    page_path: location.pathname
+  }));
 });
-if ($("ig")) $("ig").href = CONFIG.instagram;
-if ($("tt")) $("tt").href = CONFIG.tiktok;
+if ($("ig")) { $("ig").href = CONFIG.instagram; $("ig").addEventListener("click", () => track("social_click", { network: "instagram" })); }
+if ($("tt")) { $("tt").href = CONFIG.tiktok; $("tt").addEventListener("click", () => track("social_click", { network: "tiktok" })); }
 if ($("addr")) $("addr").textContent = CONFIG.endereco;
-if ($("map")) $("map").href = CONFIG.mapa;
+if ($("map")) { $("map").href = CONFIG.mapa; $("map").addEventListener("click", () => track("maps_click", { destination: "google_maps" })); }
 if ($("year")) $("year").textContent = new Date().getFullYear();
 
 // Header + menu mobile
@@ -57,6 +63,7 @@ document.querySelectorAll(".video-box").forEach(box => {
   box.style.backgroundImage = `url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`;
   box.innerHTML = '<button aria-label="Reproduzir vídeo">&#9654;</button>';
   box.onclick = () => {
+    track("video_play", { video_id: id, page_path: location.pathname });
     box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="Vídeo" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     box.onclick = null;
   };
